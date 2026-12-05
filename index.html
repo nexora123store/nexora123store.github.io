@@ -762,6 +762,34 @@ function sendWA(id){
   return `<div class="box" style="margin:0 0 10px"><b>${esc(s.name)}</b>${ph?`<a class="btn g" style="display:block;text-align:center;text-decoration:none;margin:8px 0" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(txt)}">إرسال واتساب</a>`:'<div class="st" style="margin:6px 0">لا يوجد رقم واتساب لهذا المتجر</div>'}${links.map(p=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="${esc(p.srcUrl)}">🔗 رابط المنتج: ${esc(p.name)}</a>`).join("")}<button class="btn" style="width:100%" data-t="${esc(txt)}" onclick="copyText(this.dataset.t)">📋 نسخ نص الطلب</button></div>`}).join("");
  o.status=ST[3];save();openM(`<h3>إرسال الطلب ${esc(o.ref)}</h3>${btn}<button class="btn" style="width:100%" onclick="closeM();aOrders()">تم</button>`);
 }
+/* ===== Facebook Pixel: أحداث المتجر ===== */
+function fbT(ev,d){try{if(window.fbq)fbq('track',ev,d)}catch(e){}}
+(function(){
+ const _rp=renderProd;
+ renderProd=function(id){
+  _rp.apply(this,arguments);
+  const p=products.find(x=>x.id===id);
+  if(p&&p.active)fbT('ViewContent',{content_ids:[String(p.id)],content_name:p.name,content_type:'product',value:pNow(p),currency:'EGP'});
+ };
+ const _al=addLine;
+ addLine=function(l){
+  _al.apply(this,arguments);
+  const f=lineInfo(l);
+  if(f)fbT('AddToCart',{content_ids:[String(l.id)],content_name:f.name,content_type:'product',value:f.unit*l.qty,currency:'EGP'});
+ };
+ const _cc=cartCheckout;
+ cartCheckout=function(){
+  _cc.apply(this,arguments);
+  fbT('InitiateCheckout',{content_ids:cart.map(l=>String(l.id)),content_type:'product',num_items:cart.reduce((s,l)=>s+l.qty,0),value:cartTotal(),currency:'EGP'});
+ };
+ const _sc=submitCart;
+ submitCart=async function(){
+  const ids=cart.map(l=>String(l.id)),n=cart.reduce((s,l)=>s+l.qty,0),v=cartTotal(),before=CO;
+  const r=await _sc.apply(this,arguments);
+  if(CO&&CO!==before)fbT('Purchase',{content_ids:ids,content_type:'product',num_items:n,value:v,currency:'EGP'});
+  return r;
+ };
+})();
 (async()=>{
  $("app").innerHTML='<div class="empty">جاري التحميل...</div>';
  try{await loadPublic()}catch(e){$("app").innerHTML='<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</div>';return}
