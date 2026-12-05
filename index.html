@@ -782,12 +782,53 @@ function fbT(ev,d){try{if(window.fbq)fbq('track',ev,d)}catch(e){}}
   _cc.apply(this,arguments);
   fbT('InitiateCheckout',{content_ids:cart.map(l=>String(l.id)),content_type:'product',num_items:cart.reduce((s,l)=>s+l.qty,0),value:cartTotal(),currency:'EGP'});
  };
+ const lsG=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}};
+ const lsS=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
  const _sc=submitCart;
  submitCart=async function(){
   const ids=cart.map(l=>String(l.id)),n=cart.reduce((s,l)=>s+l.qty,0),v=cartTotal(),before=CO;
   const r=await _sc.apply(this,arguments);
-  if(CO&&CO!==before)fbT('Purchase',{content_ids:ids,content_type:'product',num_items:n,value:v,currency:'EGP'});
+  if(CO&&CO!==before){const m=lsG("nx_px_snap"),k=Object.keys(m);if(k.length>=30)delete m[k[0]];m[CO.ref]={ids:ids,n:n,v:v};lsS("nx_px_snap",m)}
   return r;
+ };
+ const firePurchase=ref=>{
+  const sent=lsG("nx_px_sent"),sn=lsG("nx_px_snap")[ref];
+  if(sn&&!sent[ref]){sent[ref]=1;lsS("nx_px_sent",sent);fbT('Purchase',{content_ids:sn.ids,content_type:'product',num_items:sn.n,value:sn.v,currency:'EGP'})}
+ };
+ const _cp=confirmPaid;
+ confirmPaid=async function(){
+  const ref=CO&&CO.ref;
+  const r=await _cp.apply(this,arguments);
+  if(ref&&!$("tm"))firePurchase(ref);
+  return r;
+ };
+ /* زر أكدت التحويل داخل طلباتي */
+ const _tr=trackRender;
+ trackRender=function(l,p){
+  _tr.apply(this,arguments);
+  try{
+   const box=$("tl"),cards=box?box.querySelectorAll(".sum"):[];
+   if(cards.length===l.length)l.forEach((o,i)=>{
+    if(o.status!=="بانتظار الدفع")return;
+    const b=document.createElement("button");b.className="btn g";b.style.cssText="width:100%;margin-top:8px";b.textContent="أكدت التحويل";
+    b.onclick=()=>nxConf(o.ref,p);cards[i].appendChild(b);
+   });
+  }catch(e){}
+ };
+ let cbusy=false;
+ window.nxConf=function(ref,phone){
+  openM(`<h3>تأكيد تحويل العربون</h3><div class="sum">رقم الطلب: <b>${esc(ref)}</b></div><div class="f"><label>رقم العملية أو آخر 4 أرقام من رقم المحفظة المحوِّل</label><input id="tx2"></div><div class="msg" id="tm2"></div><button class="btn g" id="tb2" style="width:100%">أكدت التحويل</button>`);
+  $("tb2").onclick=async()=>{
+   if(cbusy)return;
+   const t=$("tx2").value.trim();if(t.length<4){$("tm2").textContent="اكتب رقم العملية أو 4 أرقام على الأقل.";return}
+   cbusy=true;$("tb2").disabled=true;
+   try{
+    await rpc("confirm_payment",{p_ref:ref,p_phone:phone,p_txn:t});
+    firePurchase(ref);
+    openM(`<h3>تم استلام طلبك ✅</h3><p>رقم الطلب <b>${esc(ref)}</b>. سنراجع التحويل وبعدها نتواصل معك على ${esc(phone)}.</p><button class="btn p" style="width:100%" onclick="closeM();trackList()">تم</button>`);
+   }catch(e){$("tm2").textContent=e.message;$("tb2").disabled=false}
+   cbusy=false;
+  };
  };
 })();
 (async()=>{
