@@ -45,7 +45,9 @@ nav{display:flex;gap:6px}nav a{padding:9px 12px;border-radius:9px;color:var(--in
 .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px}.trust div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:13px;color:var(--muted)}.trust b{display:block;color:var(--ink);margin-bottom:4px}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}.cat{white-space:nowrap;padding:9px 15px;border-radius:30px;background:var(--card);border:1px solid var(--line)}.cat.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:30px}
-.prod{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.ph{height:170px;overflow:hidden;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:56px}.pb{padding:13px}.tag{font-size:11px;color:var(--blue);font-weight:700}.pb h3{margin:5px 0;font-size:15px}.st{font-size:12px;color:var(--muted)}.pr{font-weight:900;font-size:18px;margin:8px 0;color:var(--red)}.ph img{width:100%;height:100%;object-fit:cover}.pb .btn{width:100%}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.ph{height:170px;overflow:hidden;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:56px}.pb{padding:13px}.tag{font-size:11px;color:var(--blue);font-weight:700}.pb h3{margin:5px 0;font-size:15px}.st{font-size:12px;color:var(--muted)}
+.pf{display:flex;gap:10px;align-items:center;margin-top:8px;background:var(--sky);border-radius:11px;padding:8px}
+.pf img{width:54px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.pr{font-weight:900;font-size:18px;margin:8px 0;color:var(--red)}.ph img{width:100%;height:100%;object-fit:cover}.pb .btn{width:100%}
 .ph{position:relative}.badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px}.old{color:var(--muted);font-weight:400;font-size:13px}.cd{font-size:12px;color:var(--red);margin:-4px 0 8px}.cd b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
 .empty{text-align:center;color:var(--muted);padding:40px 0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}.box h2,.box h3{margin-top:0}.box p,.box li{line-height:1.9;color:var(--muted);font-size:14px}
@@ -214,7 +216,7 @@ function submitOrder(){
 function payStep(id){
  const o=orders.find(x=>x.id===id),to=o.pay==="InstaPay"?cfg.ip:cfg.vf;
  openM(`<h3>ادفع عربون جدية الحجز</h3><div class="sum">رقم طلبك: <b>${o.ref}</b><br>حوّل <b>${money(o.fee)}</b> عبر ${o.pay} إلى:<br><b dir="ltr" style="font-size:17px">${esc(to)}</b><br>اكتب رقم الطلب <b>${o.ref}</b> في الملاحظات إن أمكن.</div>
- <div class="f"><label>رقم العملية أو آخر 4 أرقام من رقم المحفظة المحوِّل</label><input id="tx"></div><div class="msg" id="tm"></div>
+ <div class="f"><label>الرقم اللي تم التحويل منه أو صورة التحويل</label><input id="tx" inputmode="tel" placeholder="مثال: 01040951276"><input type="file" id="txf" accept="image/*" style="display:none" onchange="pickProof(this)"><div id="txup"></div><div id="txpv"></div></div><div class="msg" id="tm"></div>
  <button class="btn g" style="width:100%" onclick="confirmPaid(${o.id})">أكدت التحويل</button><p class="st">لن يبدأ تجهيز طلبك إلا بعد مراجعة الدفع وتأكيده. تابع حالة الطلب من «طلباتي».</p>`);
 }
 function confirmPaid(id){
@@ -247,7 +249,7 @@ function aDash(){
  $("ac").innerHTML=`<div class="stats"><div class="stat"><label>إجمالي الطلبات</label><strong>${orders.length}</strong></div><div class="stat"><label>بانتظار المراجعة</label><strong>${wait}</strong></div><div class="stat"><label>طلبات مؤكدة</label><strong>${paid.length}</strong></div><div class="stat"><label>إجمالي العرابين المؤكدة</label><strong>${money(rev)}</strong></div><div class="stat"><label>المنتجات / المتاجر</label><strong>${products.length} / ${stores.length}</strong></div></div><div class="box"><b>رابط الموقع للإعلانات</b><div class="f" style="margin:8px 0"><input readonly value="${esc(baseUrl())}" onclick="this.select()"></div><button class="btn s" onclick="copyLink(baseUrl())">نسخ الرابط</button></div><div class="note">الإجمالي = عدد الطلبات المؤكدة × مبلغ العربون. البيانات محفوظة على السيرفر.</div>`;
 }
 function aOrders(){
- $("ac").innerHTML=`<div class="bar"><h2>الطلبات</h2></div><div class="box tw" style="margin:0"><table><tr><th>الطلب</th><th>العميل</th><th>المنتج / المتجر</th><th>الدفع</th><th>الحالة</th><th></th></tr>${orders.map(o=>`<tr><td><b>${o.ref}</b>${(()=>{const c=coupons.find(x=>x.src===o.ref);return c?`<div class="st" style="color:var(--green)">🎁 ${esc(c.code)} · ${money(+c.value)}</div>`:""})()}</td><td>${esc(o.name)}<br><span class="st" dir="ltr">${esc(o.phone)}</span></td><td>${esc(o.product)}<br><span class="st">${esc(sName(o.storeId))}</span></td><td>${o.pay}<br><span class="st">${esc(o.txn||"—")}</span></td><td><select onchange="setStatus(${o.id},this.value)">${ST.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select><br><input style="margin-top:6px;width:130px" placeholder="رقم الشحنة" value="${esc(o.tracking||"")}" onchange="setTrk(${o.id},'tracking',this.value)"><input style="margin-top:4px;width:130px" placeholder="رابط التتبع" value="${esc(o.courier||"")}" onchange="setTrk(${o.id},'courier',this.value)"></td><td>${PAID.includes(o.status)?`<button class="btn s g" onclick="sendWA(${o.id})">إرسال للمتجر</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">لا توجد طلبات بعد.</td></tr>'}</table></div>`;
+ $("ac").innerHTML=`<div class="bar"><h2>الطلبات</h2></div><div class="box tw" style="margin:0"><table><tr><th>الطلب</th><th>العميل</th><th>المنتج / المتجر</th><th>الدفع</th><th>الحالة</th><th></th></tr>${orders.map(o=>`<tr><td><b>${o.ref}</b>${(()=>{const c=coupons.find(x=>x.src===o.ref);return c?`<div class="st" style="color:var(--green)">🎁 ${esc(c.code)} · ${money(+c.value)}</div>`:""})()}</td><td>${esc(o.name)}<br><span class="st" dir="ltr">${esc(o.phone)}</span></td><td>${esc(o.product)}<br><span class="st">${esc(sName(o.storeId))}</span></td><td>${o.pay}<br><span class="st">${esc(o.txn||"—")}</span>${o.proofUrl?`<br><a class="st" href="${esc(o.proofUrl)}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline">📷 صورة التحويل</a>`:""}</td><td><select onchange="setStatus(${o.id},this.value)">${ST.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select><br><input style="margin-top:6px;width:130px" placeholder="رقم الشحنة" value="${esc(o.tracking||"")}" onchange="setTrk(${o.id},'tracking',this.value)"><input style="margin-top:4px;width:130px" placeholder="رابط التتبع" value="${esc(o.courier||"")}" onchange="setTrk(${o.id},'courier',this.value)"></td><td>${PAID.includes(o.status)?`<button class="btn s g" onclick="sendWA(${o.id})">إرسال للمتجر</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">لا توجد طلبات بعد.</td></tr>'}</table></div>`;
 }
 async function setStatus(id,s){
  const o=orders.find(x=>x.id===id);o.status=s;save();aOrders();
@@ -552,7 +554,7 @@ function pfOf(p){const r=(cfg.pf||{})[p.id];if(r)return r;return{sp:Math.max(0,(
 const mapP=r=>({id:r.id,name:r.name,cat:r.cat,price:+r.price,comm:+(r.comm||0),emoji:r.emoji||"📦",active:r.active!==false,disc:!!r.disc,offerEnd:nz(r.offer_end),dp:r.dp||30,dh:+(r.dh||24),imgs:r.imgs||[],desc:r.descr||"",colors:r.colors||[],sizes:r.sizes||[],outColors:r.out_colors||[],outSizes:r.out_sizes||[],stock:r.stock==null?null:+r.stock,withIds:r.with_ids||[],srcUrl:r.src_url||"",storeId:r.store_id});
 const mapB=r=>({id:r.id,name:r.name,price:+r.price,products:r.product_ids||[],hours:+(r.hours||48),active:r.active!==false,end:nz(r.end_at)});
 const mapR=r=>({id:r.id,pid:r.product_id,name:r.name,stars:r.stars,title:r.title||"",text:r.text||"",at:r.created_at,ok:!!r.ok,imgs:r.imgs||[]});
-const mapO=r=>({id:r.id,ref:r.ref,pid:r.product_id,product:r.product,storeId:r.store_id,price:+r.price,comm:+(r.comm||0),fee:+r.fee,disc:!!r.disc,bundle:!!r.bundle,name:r.name,phone:r.phone,address:r.address,pay:r.pay,txn:r.txn||"",status:r.status,at:r.created_at,items:r.items||[],notes:r.notes||"",tracking:r.tracking||"",courier:r.courier_url||"",gov:r.gov||"",shipFee:+(r.ship_fee||0),coupon:r.coupon||"",discount:+(r.discount||0),giftCoupon:+(r.gift_coupon||0)});
+const mapO=r=>({id:r.id,ref:r.ref,pid:r.product_id,product:r.product,storeId:r.store_id,price:+r.price,comm:+(r.comm||0),fee:+r.fee,disc:!!r.disc,bundle:!!r.bundle,name:r.name,phone:r.phone,address:r.address,pay:r.pay,txn:r.txn||"",status:r.status,at:r.created_at,items:r.items||[],notes:r.notes||"",tracking:r.tracking||"",courier:r.courier_url||"",gov:r.gov||"",shipFee:+(r.ship_fee||0),coupon:r.coupon||"",discount:+(r.discount||0),giftCoupon:+(r.gift_coupon||0),proofUrl:r.proof_url||""});
 async function loadPublic0(){
  const [p,b,r,c,ps]=await Promise.all([rest("GET","products_public?select=*&order=id"),rest("GET","bundles_public?select=*"),rest("GET","reviews?select=*&order=created_at.desc&limit=500"),rest("GET","settings?select=data&id=eq.1"),rest("GET","products_ship?select=id,store_id").catch(()=>[])]);
  products=p.map(mapP);bundles=b.map(mapB);reviews=r.map(mapR);cfg=Object.assign(cfg,c[0]?c[0].data:{});
@@ -625,12 +627,45 @@ async function submitOrder(){
  SUB=false;
 }
 function payStep(){
+ PROOF=null;
  const to=CO.pay==="InstaPay"?cfg.ip:cfg.vf;
- openM(`<h3>ادفع عربون جدية الحجز</h3><div class="sum">رقم طلبك: <b>${esc(CO.ref)}</b><br>حوّل <b>${money(CO.fee)}</b> عبر ${CO.pay} إلى:<br><b dir="ltr" style="font-size:17px">${esc(to||"—")}</b><br>اكتب رقم الطلب <b>${esc(CO.ref)}</b> في الملاحظات إن أمكن.</div>${CO.giftOk?`<div class="teaser">${GIFTIMG}<span>انتظر هديتك بعد تأكيد تحويل العربون</span></div>`:""}<div class="f"><label>رقم العملية أو آخر 4 أرقام من رقم المحفظة المحوِّل</label><input id="tx"></div><div class="msg" id="tm"></div><button class="btn g" style="width:100%" onclick="confirmPaid()">أكدت التحويل</button><p class="st">لن يبدأ تجهيز طلبك إلا بعد مراجعة الدفع وتأكيده. تابع حالة الطلب من «طلباتي».</p>`);
+ openM(`<h3>ادفع عربون جدية الحجز</h3><div class="sum">رقم طلبك: <b>${esc(CO.ref)}</b><br>حوّل <b>${money(CO.fee)}</b> عبر ${CO.pay} إلى:<br><b dir="ltr" style="font-size:17px">${esc(to||"—")}</b><br>اكتب رقم الطلب <b>${esc(CO.ref)}</b> في الملاحظات إن أمكن.</div>${CO.giftOk?`<div class="teaser">${GIFTIMG}<span>انتظر هديتك بعد تأكيد تحويل العربون</span></div>`:""}<div class="f"><label>الرقم اللي تم التحويل منه أو صورة التحويل</label><input id="tx" inputmode="tel" placeholder="مثال: 01040951276"><input type="file" id="txf" accept="image/*" style="display:none" onchange="pickProof(this)"><div id="txup"></div><div id="txpv"></div></div><div class="msg" id="tm"></div><button class="btn g" style="width:100%" onclick="confirmPaid()">أكدت التحويل</button><p class="st">لن يبدأ تجهيز طلبك إلا بعد مراجعة الدفع وتأكيده. تابع حالة الطلب من «طلباتي».</p>`);
+ proofUI();
+}
+/* ===== صورة التحويل ===== */
+let PROOF=null;
+const rnd16=()=>Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>b.toString(16).padStart(2,"0")).join("");
+const shrink=(f,max)=>new Promise((ok,no)=>{const fin=s=>{const k=Math.min(1,max/Math.max(s.width,s.height)),c=document.createElement("canvas");c.width=Math.round(s.width*k);c.height=Math.round(s.height*k);c.getContext("2d").drawImage(s,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error("encode")),"image/jpeg",.82)},vr=()=>{const r=new FileReader();r.onerror=()=>no(new Error("read"));r.onload=()=>{const im=new Image();im.onload=()=>fin(im);im.onerror=()=>no(new Error("decode"));im.src=r.result};r.readAsDataURL(f)};window.createImageBitmap?createImageBitmap(f).then(fin).catch(vr):vr()});
+function proofUI(){
+ const u=$("txup"),v=$("txpv");if(!u||!v)return;
+ u.innerHTML=`<button class="btn" style="width:100%;padding:9px;margin-top:7px" onclick="$('txf').click()">📷 ${PROOF&&PROOF.url?"تغيير صورة التحويل":(PROOF?"جاري رفع الصورة...":"ارفع صورة التحويل (اختياري)")}</button>`;
+ v.innerHTML=(PROOF&&PROOF.preview)?`<div class="pf"><img src="${PROOF.preview}" alt="صورة التحويل"><div class="st" style="line-height:1.8">${PROOF.url?"تم إرفاق صورة التحويل ✓":(PROOF.err||"جاري رفع الصورة...")}</div></div>`:"";
+}
+async function pickProof(inp){
+ const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+ if(!/^image\//.test(f.type)){$("tm").textContent="ارفع صورة من الكاميرا أو معرض الصور.";return}
+ if(f.size>8*1024*1024){$("tm").textContent="الصورة كبيرة — اختار صورة أصغر.";return}
+ $("tm").textContent="";
+ const cur={preview:URL.createObjectURL(f),url:"",err:""};
+ PROOF=cur;proofUI();
+ cur.promise=(async()=>{
+  try{
+   const blob=await shrink(f,1600);
+   const path="p/"+CO.ref+"-"+rnd16()+".jpg";
+   const r=await fetch(SB_URL+"/storage/v1/object/order-proofs/"+path,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"image/jpeg","cache-control":"3600"},body:blob});
+   if(!r.ok)throw new Error("upload");
+   cur.url=SB_URL+"/storage/v1/object/public/order-proofs/"+path;
+  }catch(e){cur.err="الصورة ما اترفعتش — تقدر تأكد التحويل عادي وهنبعتلك على واتساب";}
+  proofUI();
+ })();
+ return cur.promise;
 }
 async function confirmPaid(){
  const t=$("tx").value.trim();if(t.length<4){$("tm").textContent="اكتب رقم العملية أو 4 أرقام على الأقل.";return}
- try{await rpc("confirm_transfer",{p_ref:CO.ref,p_phone:CO.phone,p_txn:t});openM(`<h3>تم استلام طلبك ✅</h3><p>رقم الطلب <b>${esc(CO.ref)}</b>. سنراجع التحويل وبعدها نتواصل معك على ${esc(CO.phone)}.</p><button class="btn p" style="width:100%" onclick="closeM();location.hash='track'">تتبع طلباتي</button>`)}
+ try{
+  if(PROOF&&PROOF.promise&&!PROOF.url){try{await PROOF.promise}catch(e){}}
+  if(PROOF&&PROOF.url){try{await rpc("attach_proof",{p_ref:CO.ref,p_phone:CO.phone,p_url:PROOF.url})}catch(e){}}
+  await rpc("confirm_transfer",{p_ref:CO.ref,p_phone:CO.phone,p_txn:t});openM(`<h3>تم استلام طلبك ✅</h3><p>رقم الطلب <b>${esc(CO.ref)}</b>. سنراجع التحويل وبعدها نتواصل معك على ${esc(CO.phone)}.</p><button class="btn p" style="width:100%" onclick="closeM();location.hash='track'">تتبع طلباتي</button>`)}
  catch(e){$("tm").textContent=e.message}
 }
 async function trackList(){
@@ -739,7 +774,7 @@ function itemsHtml(o){
  return o.items.map(it=>`<div style="margin-bottom:8px"><b>${esc(it.name)}</b> ×${it.qty}${it.color?" — "+esc(it.color):""}${it.size?" — مقاس "+esc(it.size):""}<br><span class="st">${it.parts?it.parts.map(p=>esc(p.name)+(p.color?" / "+esc(p.color):"")+(p.size?" / "+esc(p.size):"")+" ← "+esc(sName(p.store_id))).join("<br>"):"المتجر: "+esc(sName(it.store_id))}</span></div>`).join("");
 }
 function aOrders(){
- $("ac").innerHTML=`<div class="bar"><h2>الطلبات</h2></div><div class="box tw" style="margin:0"><table style="min-width:880px"><tr><th>الطلب</th><th>العميل</th><th>التفاصيل</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr>${orders.map(o=>`<tr><td><b>${esc(o.ref)}</b><br><span class="st">${new Date(o.at).toLocaleDateString("ar-EG")}</span></td><td>${esc(o.name)}<br><span class="st" dir="ltr">${esc(o.phone)}</span><br><span class="st">${esc(o.address)}</span></td><td>${itemsHtml(o)}${ordExtra(o)}${o.notes?`<div class="note" style="margin:6px 0 0">📝 ${esc(o.notes)}</div>`:""}</td><td>${money(o.price)}</td><td>${o.pay}<br><span class="st">${esc(o.txn||"—")}</span></td><td><select onchange="setStatus(${o.id},this.value)">${ST.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select><br><input style="margin-top:6px;width:130px" placeholder="رقم الشحنة" value="${esc(o.tracking||"")}" onchange="setTrk(${o.id},'tracking',this.value)"><input style="margin-top:4px;width:130px" placeholder="رابط التتبع" value="${esc(o.courier||"")}" onchange="setTrk(${o.id},'courier',this.value)"></td><td>${PAID.includes(o.status)?`<button class="btn s g" onclick="sendWA(${o.id})">إرسال للمتجر</button>`:""}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">لا توجد طلبات بعد.</td></tr>'}</table></div>`;
+ $("ac").innerHTML=`<div class="bar"><h2>الطلبات</h2></div><div class="box tw" style="margin:0"><table style="min-width:880px"><tr><th>الطلب</th><th>العميل</th><th>التفاصيل</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr>${orders.map(o=>`<tr><td><b>${esc(o.ref)}</b><br><span class="st">${new Date(o.at).toLocaleDateString("ar-EG")}</span></td><td>${esc(o.name)}<br><span class="st" dir="ltr">${esc(o.phone)}</span><br><span class="st">${esc(o.address)}</span></td><td>${itemsHtml(o)}${ordExtra(o)}${o.notes?`<div class="note" style="margin:6px 0 0">📝 ${esc(o.notes)}</div>`:""}</td><td>${money(o.price)}</td><td>${o.pay}<br><span class="st">${esc(o.txn||"—")}</span>${o.proofUrl?`<br><a class="st" href="${esc(o.proofUrl)}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline">📷 صورة التحويل</a>`:""}</td><td><select onchange="setStatus(${o.id},this.value)">${ST.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select><br><input style="margin-top:6px;width:130px" placeholder="رقم الشحنة" value="${esc(o.tracking||"")}" onchange="setTrk(${o.id},'tracking',this.value)"><input style="margin-top:4px;width:130px" placeholder="رابط التتبع" value="${esc(o.courier||"")}" onchange="setTrk(${o.id},'courier',this.value)"></td><td>${PAID.includes(o.status)?`<button class="btn s g" onclick="sendWA(${o.id})">إرسال للمتجر</button>`:""}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">لا توجد طلبات بعد.</td></tr>'}</table></div>`;
 }
 function sendWA(id){
  const o=orders.find(x=>x.id===id);if(!(o.items||[]).length)return sendWAold(id);
@@ -882,7 +917,7 @@ function ckUpd(){
  const final=(sh.has&&(!g||sh.miss))?null:after-d+sh.fee;
  $("cks").innerHTML=`<div class="gsum"><span>عدد القطع</span><b>${n}</b></div><div class="gsum"><span>إجمالي المنتجات</span><b>${money(tot)}</b></div>${gf?`<div class="gsum"><span>هدية عدد القطع 🎁</span><b style="color:var(--green)">−${money(gf)}</b></div>`:""}${sh.has?`<div class="gsum"><span>الشحن${g?` (${esc(g)})`:""}</span><b>${shTxt}</b></div>`:""}${d?`<div class="gsum"><span>خصم الكود</span><b style="color:var(--green)">−${money(d)}</b></div>`:""}<div class="gsum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span><b>الإجمالي بعد المعاينة</b></span><b>${final==null?"—":money(final)}</b></div><div class="st" style="margin-top:4px">سعر المنتجات والشحن يُدفع بعد المعاينة · عربون الحجز الآن ${money(cfg.fee)}</div>`;
  const gv=$("gvh");
- if(gv)gv.textContent=!g?"اختار محافظتك عشان الشحن يتحسب ويظهر في الإجمالي":(sh.miss?"الشحن غير متاح للمحافظة دي — اختار محافظة تانية":`شحن ${g} ${sh.fee?money(sh.fee):"مجاني"} — بيتحسب مرة واحدة لكل متجر ويتغير لو غيرت المحافظة`);
+ if(gv)gv.textContent=!g?"اختار محافظتك عشان الشحن يتحسب ويظهر في الإجمالي":(sh.miss?"الشحن غير متاح للمحافظة دي — اختار محافظة تانية":"");
 }
 function cartCheckout(){
  CP=null;payM="Vodafone Cash";const gs=ckGovs(),pre=ckPre(),pg=GOV||pre.gov||"";
