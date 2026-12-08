@@ -237,11 +237,18 @@ function renderTerms(){
 }
 
 /* ===== الإدارة ===== */
+const ATABS=[["dash","الملخص"],["orders","الطلبات"],["products","المنتجات"],["stores","المتاجر"],["rev","التقييمات"],["bnd","العروض"],["qa","الأسئلة"],["cp","الكوبونات"],["bn","البانرات"],["rep","التقارير"],["set","الإعدادات"]];
+const adminTabsHtml=()=>`<div class="tabs">${ATABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';sel=null;renderAdmin()">${t[1]}</button>`).join("")}<button onclick="logout()">خروج</button></div>`;
+function adminShell(){$("app").innerHTML=adminTabsHtml()+'<div id="ac"><div class="empty">جاري تحميل البيانات...</div></div>'}
+async function adminLoad(show){
+ try{await loadAdmin()}
+ catch(e){if(show){const ac=$("ac");if(ac)ac.innerHTML='<div class="box"><div class="note">تعذّر تحميل بيانات الإدارة: '+esc((e&&e.message)||String(e))+'</div><button class="btn p" style="margin-top:10px" onclick="adminLoad(true)">إعادة المحاولة</button></div>'}return}
+ if(show&&location.hash.slice(1)===ADM)renderAdmin();
+}
 function renderAdmin(){
  if(!authed){
   $("app").innerHTML=`<div class="box" style="max-width:380px;margin:40px auto"><h2>دخول الإدارة</h2><div class="f"><label>البريد الإلكتروني</label><input id="ae" type="email" autocomplete="username"></div><div class="f"><label>كلمة المرور</label><input id="ap" autocomplete="current-password" type="password" onkeydown="if(event.key==='Enter')login()"></div><div class="msg" id="am"></div><button class="btn p" style="width:100%" onclick="login()">دخول</button></div>`;return}
- const T=[["dash","الملخص"],["orders","الطلبات"],["products","المنتجات"],["stores","المتاجر"],["rev","التقييمات"],["bnd","العروض"],["qa","الأسئلة"],["cp","الكوبونات"],["bn","البانرات"],["rep","التقارير"],["set","الإعدادات"]];
- $("app").innerHTML=`<div class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';sel=null;renderAdmin()">${t[1]}</button>`).join("")}<button onclick="logout()">خروج</button></div><div id="ac"></div>`;
+ $("app").innerHTML=adminTabsHtml()+'<div id="ac"></div>';
  ({dash:aDash,orders:aOrders,products:aProducts,stores:aStores2,rev:aRev,bnd:aBnd,qa:aQA,cp:aCp,bn:aBn,rep:aRep,set:aSet})[tab]();
 }
 function aDash(){
@@ -529,10 +536,24 @@ function hintD(){const n=$("ph2");if(!n)return;const v=+$("pp").value,dp=Math.mi
 const SB_URL="https://vklpsyhrmfwpmdohmreq.supabase.co",SB_KEY="sb_publishable_QtFb-nTv6zfOne_vDGtg6g_VB8atvxQ";
 let TOK=null,CO=null,SUB=false,SNAP={},busy=false,again=false,CSNAP="";
 async function api(method,path,body,extra){
- const r=await fetch(SB_URL+path,{method,headers:Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},TOK?{Authorization:"Bearer "+TOK}:{},extra||{}),body:body===undefined?undefined:JSON.stringify(body)});
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
- if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description||j.error))||("HTTP "+r.status));
- return j;
+ const isGet=method==="GET",isTok=/^\/auth\/v1\/token/.test(path),tries=(isGet||isTok)?2:1,ms=12000;
+ let last=null;
+ for(let k=0;k<tries;k++){
+  const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  const tid=ctrl?setTimeout(()=>ctrl.abort(),ms):0;
+  try{
+   const r=await fetch(SB_URL+path,{method,headers:Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},TOK?{Authorization:"Bearer "+TOK}:{},extra||{}),body:body===undefined?undefined:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined});
+   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description||j.error))||("HTTP "+r.status));
+   return j;
+  }catch(e){
+   last=e;
+   if(/^HTTP 4/.test((e&&e.message)||""))break;
+   if(k===tries-1)break;
+  }finally{if(tid)clearTimeout(tid)}
+ }
+ if(last&&last.name==="AbortError")last=new Error("انتهت مهلة الاتصال بالسيرفر — جرّب تاني");
+ throw last||new Error("تعذّر الاتصال بالسيرفر");
 }
 const rest=(m,p,b,x)=>api(m,"/rest/v1/"+p,b,x);
 const rpc=(n,a)=>api("POST","/rest/v1/rpc/"+n,a);
@@ -797,8 +818,13 @@ async function login(){
  const m=$("am"),L=JSON.parse(localStorage.getItem("nx_lk")||"{}");
  if(L.until>Date.now()){m.textContent="محاولات كثيرة. حاول بعد "+Math.ceil((L.until-Date.now())/60000)+" دقيقة.";return}
  m.textContent="جاري الدخول...";
- try{await adminLogin($("ae").value.trim(),$("ap").value);localStorage.removeItem("nx_lk");await loadAdmin();authed=true;renderAdmin()}
- catch(e){L.n=(L.n||0)+1;if(L.n>=5){L.until=Date.now()+10*60000;L.n=0}localStorage.setItem("nx_lk",JSON.stringify(L));m.textContent=/Invalid login/i.test(e.message)?"البريد أو كلمة المرور غير صحيحة.":e.message}
+ try{await adminLogin($("ae").value.trim(),$("ap").value);localStorage.removeItem("nx_lk")}
+ catch(e){
+  L.n=(L.n||0)+1;if(L.n>=5){L.until=Date.now()+10*60000;L.n=0}localStorage.setItem("nx_lk",JSON.stringify(L));
+  if(m)m.textContent=/Invalid login/i.test(e.message)?"البريد أو كلمة المرور غير صحيحة.":e.message;
+  return;
+ }
+ authed=true;adminShell();await adminLoad(true);
 }
 updCC();
 /* ===== تثبيت التطبيق ===== */
@@ -1109,7 +1135,13 @@ function fbT(ev,d){try{if(window.fbq)fbq('track',ev,d)}catch(e){}}
 (async()=>{
  $("app").innerHTML='<div class="empty">جاري التحميل...</div>';
  try{await loadPublic()}catch(e){$("app").innerHTML='<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</div>';return}
- if(await restoreSession()){try{await loadAdmin();authed=true}catch(e){}}
+ const onAdm=()=>location.hash.slice(1)===ADM;
+ let ok=false;try{ok=await restoreSession()}catch(e){ok=false}
+ if(ok){
+  authed=true;
+  if(onAdm()){adminShell();await adminLoad(true);return}
+  route();adminLoad(false);return;
+ }
  route();
 })();
 </script>
