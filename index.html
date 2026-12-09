@@ -259,15 +259,16 @@ function aOrders(){
  $("ac").innerHTML=`<div class="bar"><h2>الطلبات</h2></div><div class="box tw" style="margin:0"><table><tr><th>الطلب</th><th>العميل</th><th>المنتج / المتجر</th><th>الدفع</th><th>الحالة</th><th></th></tr>${orders.map(o=>`<tr><td><b>${o.ref}</b>${(()=>{const c=coupons.find(x=>x.src===o.ref);return c?`<div class="st" style="color:var(--green)">🎁 ${esc(c.code)} · ${money(+c.value)}</div>`:""})()}</td><td>${esc(o.name)}<br><span class="st" dir="ltr">${esc(o.phone)}</span></td><td>${esc(o.product)}<br><span class="st">${esc(sName(o.storeId))}</span>${(()=>{const gd=orderCommGift(o);return gd?`<div class="st" style="color:var(--green)">🎁 خصم هدية ${money(gd)}</div>`:""})()}</td><td>${o.pay}<br><span class="st">${esc(o.txn||"—")}</span>${o.proofUrl?`<br><a class="st" href="${esc(o.proofUrl)}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline">📷 صورة التحويل</a>`:""}</td><td><select onchange="setStatus(${o.id},this.value)">${ST.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select><br><input style="margin-top:6px;width:130px" placeholder="رقم الشحنة" value="${esc(o.tracking||"")}" onchange="setTrk(${o.id},'tracking',this.value)"><input style="margin-top:4px;width:130px" placeholder="رابط التتبع" value="${esc(o.courier||"")}" onchange="setTrk(${o.id},'courier',this.value)"></td><td>${PAID.includes(o.status)?`<button class="btn s g" onclick="sendWA(${o.id})">إرسال للمتجر</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">لا توجد طلبات بعد.</td></tr>'}</table></div>`;
 }
 async function setStatus(id,s){
- const o=orders.find(x=>x.id===id);o.status=s;save();aOrders();
+ const o=orders.find(x=>x.id===id);const wasPaid=PAID.includes(o.status);o.status=s;save();aOrders();
  if(!PAID.includes(s))return;
  const gd=orderCommGift(o);
  if(gd>0&&+(o.giftCoupon||0)!==gd){o.giftCoupon=gd;save();aOrders()}
+ if(!wasPaid)await tgNotifyOrder(o);
  if(coupons.some(c=>c.src===o.ref))return;
  for(let i=0;i<5;i++){
   try{const r=await rpc("issue_gift_coupon",{p_ref:o.ref,p_phone:o.phone});
-   if(r&&r.ok){await reloadCoupons();aOrders();return}
-   if(r&&r.msg)return;
+   if(r&&r.ok){await reloadCoupons();aOrders();break}
+   if(r&&r.msg)break;
   }catch(e){}
   await new Promise(z=>setTimeout(z,800));
  }
@@ -373,11 +374,11 @@ function delItem(k,id){
  save();k==="stores"?aStores2():(sel?aStores2():aProducts());
 }
 function aSet(){
- $("ac").innerHTML=`<div class="box"><h2>الإعدادات</h2><div class="f"><label>مبلغ عربون جدية الحجز (جنيه)</label><input id="c1" type="number" value="${cfg.fee}"></div><label class="chk" style="background:var(--rbg);padding:10px;border-radius:10px"><input type="checkbox" id="c16" ${cfg.giftOn==null||cfg.giftOn?"checked":""}><span><b>كوبون خصم الهدية 🎁</b> — بيجمع عمولة كل قطع الأوردر، يخصم منها العربون (${+cfg.fee||50}ج)، والباقي يتحول كوبون هدية للعميل بعد تأكيد العربون. العمولة نفسها مش بتظهر للعميل.</span></label><div class="f"><label>رقم فودافون كاش لاستلام الرسوم</label><input id="c2" value="${esc(cfg.vf)}"></div><div class="f"><label>عنوان إنستاباي</label><input id="c3" value="${esc(cfg.ip)}"></div><div class="f"><label>أرقام واتساب التواصل (كل سطر: الاسم|الرقم)</label><textarea id="c7" rows="3" placeholder="خدمة العملاء|01000000000">${esc(cfg.wa||"")}</textarea></div><div class="f"><label>رسالة واتساب الافتتاحية</label><input id="c11" value="${esc(cfg.waMsg||"")}"></div><div class="f"><label>رابط إنستغرام</label><input id="c8" value="${esc(cfg.ig||"")}" placeholder="https://instagram.com/..."></div><div class="f"><label>رابط فيسبوك</label><input id="c9" value="${esc(cfg.fb||"")}" placeholder="https://facebook.com/..."></div><div class="f"><label>رابط تيك توك</label><input id="c10" value="${esc(cfg.tt||"")}" placeholder="https://tiktok.com/@..."></div><div class="note">الشحن بقى لكل متجر حسب المحافظة، وبيتحسب مرة واحدة لكل متجر في الطلب: من تبويب «المتاجر» ← تعديل المتجر.</div><div class="f"><label>نص «من نحن» (فاضي = النص الافتراضي)</label><textarea id="c12" rows="3">${esc(cfg.pg_about||"")}</textarea></div><div class="f"><label>نص «الاسترجاع والاستبدال»</label><textarea id="c13" rows="3">${esc(cfg.pg_returns||"")}</textarea></div><div class="f"><label>نص «سياسة الخصوصية»</label><textarea id="c14" rows="3">${esc(cfg.pg_privacy||"")}</textarea></div><div class="f"><label>نص «الأسئلة الشائعة» (سؤال وجواب في سطور)</label><textarea id="c15" rows="4">${esc(cfg.pg_faq||"")}</textarea></div><div class="f"><label>رابط الموقع (الصق رابط النشر هنا)</label><input id="c6" value="${esc(cfg.siteUrl||"")}" placeholder="https://claude.ai/artifact/..."></div><div class="f"><label>سياسة العربون عند الإلغاء (تظهر للعميل في الشروط)</label><input id="c5" value="${esc(cfg.policy)}"></div><button class="btn p" onclick="saveCfg()">حفظ</button> <div class="msg" id="cm" style="color:var(--green)"></div></div>`;
+ $("ac").innerHTML=`<div class="box"><h2>الإعدادات</h2><div class="f"><label>مبلغ عربون جدية الحجز (جنيه)</label><input id="c1" type="number" value="${cfg.fee}"></div><label class="chk" style="background:var(--rbg);padding:10px;border-radius:10px"><input type="checkbox" id="c16" ${cfg.giftOn==null||cfg.giftOn?"checked":""}><span><b>كوبون خصم الهدية 🎁</b> — بيجمع عمولة كل قطع الأوردر، يخصم منها العربون (${+cfg.fee||50}ج)، والباقي يتحول كوبون هدية للعميل بعد تأكيد العربون. العمولة نفسها مش بتظهر للعميل.</span></label><h3 style="font-size:15px;margin:20px 0 6px">تنبيه تليجرام</h3><div class="note">أول ما تحوّل أوردر لـ«مدفوع ومؤكد» من تبويب الطلبات، بيوصلك على تليجرام رسالة فيها بيانات العميل والقطع وكوبون الهدية والسعر النهائي بعد الخصم.</div><div class="f"><label>توكن بوت التليجرام</label><input id="c17" dir="ltr" value="${esc((cfg.tg||{}).token||"")}" placeholder="123456:ABC..."></div><div class="f"><label>Chat ID (سيبه فاضي وأنا هجيبه من أول رسالة تبعتها للبوت)</label><input id="c18" dir="ltr" value="${esc((cfg.tg||{}).chat||"")}" placeholder="123456789"></div><button type="button" class="btn s" onclick="tgTest()">ابعت رسالة تجربة</button><div class="msg" id="tgm" style="color:var(--green)"></div><div class="f"><label>رقم فودافون كاش لاستلام الرسوم</label><input id="c2" value="${esc(cfg.vf)}"></div><div class="f"><label>عنوان إنستاباي</label><input id="c3" value="${esc(cfg.ip)}"></div><div class="f"><label>أرقام واتساب التواصل (كل سطر: الاسم|الرقم)</label><textarea id="c7" rows="3" placeholder="خدمة العملاء|01000000000">${esc(cfg.wa||"")}</textarea></div><div class="f"><label>رسالة واتساب الافتتاحية</label><input id="c11" value="${esc(cfg.waMsg||"")}"></div><div class="f"><label>رابط إنستغرام</label><input id="c8" value="${esc(cfg.ig||"")}" placeholder="https://instagram.com/..."></div><div class="f"><label>رابط فيسبوك</label><input id="c9" value="${esc(cfg.fb||"")}" placeholder="https://facebook.com/..."></div><div class="f"><label>رابط تيك توك</label><input id="c10" value="${esc(cfg.tt||"")}" placeholder="https://tiktok.com/@..."></div><div class="note">الشحن بقى لكل متجر حسب المحافظة، وبيتحسب مرة واحدة لكل متجر في الطلب: من تبويب «المتاجر» ← تعديل المتجر.</div><div class="f"><label>نص «من نحن» (فاضي = النص الافتراضي)</label><textarea id="c12" rows="3">${esc(cfg.pg_about||"")}</textarea></div><div class="f"><label>نص «الاسترجاع والاستبدال»</label><textarea id="c13" rows="3">${esc(cfg.pg_returns||"")}</textarea></div><div class="f"><label>نص «سياسة الخصوصية»</label><textarea id="c14" rows="3">${esc(cfg.pg_privacy||"")}</textarea></div><div class="f"><label>نص «الأسئلة الشائعة» (سؤال وجواب في سطور)</label><textarea id="c15" rows="4">${esc(cfg.pg_faq||"")}</textarea></div><div class="f"><label>رابط الموقع (الصق رابط النشر هنا)</label><input id="c6" value="${esc(cfg.siteUrl||"")}" placeholder="https://claude.ai/artifact/..."></div><div class="f"><label>سياسة العربون عند الإلغاء (تظهر للعميل في الشروط)</label><input id="c5" value="${esc(cfg.policy)}"></div><button class="btn p" onclick="saveCfg()">حفظ</button> <div class="msg" id="cm" style="color:var(--green)"></div></div>`;
 }
 function saveCfg(){
  const f=+$("c1").value;if(!(f>0)){$("cm").textContent="الرسوم غير صالحة.";return}
- cfg={fee:f,giftOn:!!($("c16")&&$("c16").checked),vf:$("c2").value.trim(),ip:$("c3").value.trim(),policy:$("c5").value.trim(),siteUrl:$("c6").value.trim(),wa:$("c7").value,waMsg:$("c11").value.trim(),ig:$("c8").value.trim(),fb:$("c9").value.trim(),tt:$("c10").value.trim(),adSpend:cfg.adSpend||0,pf:cfg.pf||{},sl:cfg.sl||{},pg_about:$("c12").value,pg_returns:$("c13").value,pg_privacy:$("c14").value,pg_faq:$("c15").value,ship:cfg.ship||[],freeShip:+cfg.freeShip||0,storeShip:cfg.storeShip||{},storeGift:cfg.storeGift||{}};save();$("cm").textContent="تم الحفظ ✓";
+ cfg={fee:f,giftOn:!!($("c16")&&$("c16").checked),vf:$("c2").value.trim(),ip:$("c3").value.trim(),policy:$("c5").value.trim(),siteUrl:$("c6").value.trim(),wa:$("c7").value,waMsg:$("c11").value.trim(),ig:$("c8").value.trim(),fb:$("c9").value.trim(),tt:$("c10").value.trim(),adSpend:cfg.adSpend||0,pf:cfg.pf||{},sl:cfg.sl||{},pg_about:$("c12").value,pg_returns:$("c13").value,pg_privacy:$("c14").value,pg_faq:$("c15").value,ship:cfg.ship||[],freeShip:+cfg.freeShip||0,storeShip:cfg.storeShip||{},storeGift:cfg.storeGift||{},tg:{token:(($("c17")||{}).value||"").trim(),chat:(($("c18")||{}).value||"").trim()}};save();$("cm").textContent="تم الحفظ ✓";
 }
 function aStores2(){
  if(sel){
@@ -453,6 +454,54 @@ const GIFTB64='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmH
 const GIFTIMG='<img class="gimg" src="'+GIFTB64+'" alt="">';
 function giftRule(sid){const r=(storeGift()[String(sid)]||{}).coupon;return r&&r.on&&(+r.value||0)>0?r:null}
 function giftOn(){return cfg.giftOn==null?true:!!cfg.giftOn}
+async function tgApi(method,payload){
+ const t=((cfg.tg||{}).token||"").trim();
+ if(!t)throw new Error("مفيش توكن بوت تليجرام محفوظ.");
+ const r=await fetch("https://api.telegram.org/bot"+t+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload||{})});
+ const j=await r.json();
+ if(!j.ok)throw new Error(j.description||"فشل الإرسال");
+ return j.result;
+}
+async function tgChat(){
+ const c=((cfg.tg||{}).chat||"").trim();if(c)return c;
+ const u=await tgApi("getUpdates",{});
+ const m=(u||[]).filter(x=>x.message&&x.message.chat).pop();
+ if(!m)throw new Error("ابعت أي رسالة للبوت من تليجرام، وبعدين جرّب تاني.");
+ return String(m.message.chat.id);
+}
+async function tgSend(text){const chat=await tgChat();return tgApi("sendMessage",{chat_id:chat,text:String(text||""),disable_web_page_preview:true})}
+async function tgTest(){
+ const m=$("tgm");if(m)m.textContent="جاري الإرسال...";
+ cfg.tg={token:(($("c17")||{}).value||"").trim(),chat:(($("c18")||{}).value||"").trim()};
+ try{
+  const chat=await tgChat();cfg.tg.chat=String(chat);if($("c18"))$("c18").value=cfg.tg.chat;save();
+  await tgSend("✅ تجربة من NEXORA — التنبيهات شغالة.");
+  if(m)m.textContent="اتبعتت ✓";
+ }catch(e){if(m)m.textContent=e.message}
+}
+function tgOrderMsg(o){
+ const its=o.items||[];
+ const sub=its.reduce((t,it)=>t+(+it.unit||0)*(+it.qty||1),0);
+ const ship=+o.shipFee||0,disc=+o.discount||0,gift=+o.giftCoupon||0,dep=+o.fee||0;
+ const total=Math.max(0,sub+ship-disc-gift),rest=Math.max(0,total-dep);
+ const lines=its.map(it=>"• "+[it.name,(it.color||""),(it.size?("مقاس "+it.size):""),("عدد "+(+it.qty||1))].filter(Boolean).join(" · ")+" — "+money((+it.unit||0)*(+it.qty||1)));
+ return ["✅ تم تأكيد العربون — "+o.ref,
+  "👤 "+o.name,
+  "📱 "+o.phone,
+  "📍 "+(o.address||"")+((o.gov&&(o.address||"").indexOf(o.gov)<0)?(" — "+o.gov):""),
+  "💳 "+o.pay+(o.txn?(" — عملية: "+o.txn):""),
+  "",...lines,"",
+  "🧾 المنتجات: "+money(sub),
+  ship?("🚚 الشحن: "+money(ship)):"",
+  gift?("🎁 كوبون الهدية: −"+money(gift)):"",
+  disc?("🏷️ خصم كود: −"+money(disc)):"",
+  "💰 الإجمالي بعد الخصم: "+money(total),
+  "🪙 العربون: "+money(dep)+" (مدفوع)",
+  "📉 المتبقي عند الاستلام: "+money(rest)].filter(Boolean).join("\n");
+}
+async function tgNotifyOrder(o){
+ try{await tgSend(tgOrderMsg(o))}catch(e){console.warn("tg:",e.message)}
+}
 function orderCommGift(o){
  if(!o||!giftOn())return 0;
  const its=o.items||[];if(!its.length)return 0;
@@ -598,8 +647,8 @@ async function loadPublic0(){
 async function loadAdmin0(){
  const [st,p,b,o,pr]=await Promise.all([rest("GET","stores?select=*&order=id"),rest("GET","products?select=*&order=id"),rest("GET","bundles?select=*&order=id"),rest("GET","orders?select=*&order=created_at.desc"),rest("GET","settings_private?select=data&id=eq.1")]);
  stores=st.map(x=>({id:x.id,name:x.name,cat:x.cat,phone:x.phone||""}));products=p.map(mapP);
- PSHIP={};products.forEach(x=>{if(x.storeId!=null)PSHIP[String(x.id)]=x.storeId});fillGovSel();bundles=b.map(mapB);orders=o.map(mapO);cfg.adSpend=(pr[0]&&+pr[0].data.adSpend)||0;cfg.pf=(pr[0]&&pr[0].data.pf)||{};cfg.sl=(pr[0]&&pr[0].data.sl)||{};
- snap();CSNAP=JSON.stringify([cfgPub(),+cfg.adSpend||0,cfg.pf||{},cfg.sl||{}]);
+ PSHIP={};products.forEach(x=>{if(x.storeId!=null)PSHIP[String(x.id)]=x.storeId});fillGovSel();bundles=b.map(mapB);orders=o.map(mapO);cfg.adSpend=(pr[0]&&+pr[0].data.adSpend)||0;cfg.pf=(pr[0]&&pr[0].data.pf)||{};cfg.sl=(pr[0]&&pr[0].data.sl)||{};cfg.tg=(pr[0]&&pr[0].data.tg)||{};
+ snap();CSNAP=JSON.stringify([cfgPub(),+cfg.adSpend||0,cfg.pf||{},cfg.sl||{},cfg.tg||{}]);
 }
 async function adminLogin(email,pass){
  const j=await api("POST","/auth/v1/token?grant_type=password",{email,password:pass});
@@ -644,8 +693,8 @@ async function sync(){
    if(!t.noDelete)for(const id of Object.keys(SNAP[k]))if(!(id in cur))await rest("DELETE",k+"?id=eq."+id);
    SNAP[k]={};for(const id in cur)SNAP[k][id]=JSON.stringify(cur[id]);
   }
-  const cs=JSON.stringify([cfgPub(),+cfg.adSpend||0,cfg.pf||{},cfg.sl||{}]);
-  if(cs!==CSNAP){await rest("PATCH","settings?id=eq.1",{data:cfgPub()});await rest("PATCH","settings_private?id=eq.1",{data:{adSpend:+cfg.adSpend||0,pf:cfg.pf||{},sl:cfg.sl||{}}});CSNAP=cs}
+  const cs=JSON.stringify([cfgPub(),+cfg.adSpend||0,cfg.pf||{},cfg.sl||{},cfg.tg||{}]);
+  if(cs!==CSNAP){await rest("PATCH","settings?id=eq.1",{data:cfgPub()});await rest("PATCH","settings_private?id=eq.1",{data:{adSpend:+cfg.adSpend||0,pf:cfg.pf||{},sl:cfg.sl||{},tg:cfg.tg||{}}});CSNAP=cs}
  }catch(e){alert("تعذّر الحفظ على السيرفر: "+e.message)}
  busy=false;if(again){again=false;sync()}
 }
