@@ -192,7 +192,7 @@ function renderStore0(){
   <div id="bnd"></div><div id="rails"></div><div class="cats" id="cats"></div><div class="fbar"><select onchange="sortBy=this.value;applyView()"><option value="new">الأحدث</option><option value="low">الأرخص</option><option value="high">الأغلى</option><option value="rate">الأعلى تقييماً</option><option value="disc">الأعلى خصماً</option></select><label class="chk" style="margin:0"><input type="checkbox" onchange="offOnly=this.checked;applyView()"><span>عروض فقط</span></label><input type="number" inputmode="numeric" placeholder="أقصى سعر" style="width:110px" oninput="maxP=+this.value||0;applyView()"></div><div class="grid" id="grid"></div>`;
  }
  $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===cat?"on":""}" onclick="cat='${esc(c)}';renderStore()">${esc(c)}</button>`).join("");
- $("grid").innerHTML=shown.map(p=>`<article class="prod${soC(p)}"><div class="ph">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}${p.imgs&&p.imgs[0]?`<img src="${p.imgs[0]}" alt="">`:esc(p.emoji)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`).join("")||'<div class="empty" style="grid-column:1/-1">لا توجد منتجات مطابقة.</div>';
+ $("grid").innerHTML=shown.map((p,i)=>`<article class="prod${soC(p)}"><div class="ph">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}${p.imgs&&p.imgs[0]?`<img src="${p.imgs[0]}" alt="" loading="lazy" decoding="async"${i<4?' fetchpriority="high"':''}>`:esc(p.emoji)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`).join("")||'<div class="empty" style="grid-column:1/-1">لا توجد منتجات مطابقة.</div>';
 }
 let cur=null,payM="Vodafone Cash";
 function startOrder(id){
@@ -724,7 +724,8 @@ const updCC=()=>{const n=cart.reduce((s,l)=>s+l.qty,0),e=$("cc");if(e){e.textCon
 const saveCart=()=>{try{localStorage.setItem("nx_cart",JSON.stringify(cart))}catch(e){}updCC()};
 const lkey=l=>[l.id,l.color||"",l.size||"",(l.opts||[]).map(o=>o.pid+":"+o.color+":"+o.size).join(",")].join("|");
 function addLine(l){const x=cart.find(c=>lkey(c)===lkey(l));if(x)x.qty=Math.min(20,x.qty+l.qty);else cart.push(l);saveCart()}
-const thumb=(img,em)=>img?`<img src="${img}" alt="">`:`<span>${esc(em||"📦")}</span>`;
+const LZ=' loading="lazy" decoding="async"';
+const thumb=(img,em,at)=>img?`<img src="${img}" alt=""${at||""}>`:`<span>${esc(em||"📦")}</span>`;
 const bundleProds=b=>b.products.map(id=>products.find(p=>p.id===id));
 function goProd(id){closeM();location.hash="p-"+id}
 function bundleVisual(ps){return `<div class="bvw"><div class="bv">${ps.map((p,i)=>`${i?'<span class="pl">+</span>':""}<div class="bt" onclick="goProd(${p.id})">${thumb((p.imgs||[])[0],p.emoji)}<small>${esc(p.name)}</small></div>`).join("")}</div><div class="st bh">👆 اضغط على أي منتج لمعاينته لوحده</div></div>`}
@@ -775,7 +776,7 @@ function addFromProd(id,go){
 const buyNow=id=>addFromProd(id,true);
 function relHtml(p){
  const l=products.filter(x=>x.active&&x.id!==p.id&&catOf(x)===catOf(p)).slice(0,15);
- return l.length?`<h2>منتجات مشابهة</h2><div class="hs">${l.map(r=>`<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}${thumb((r.imgs||[])[0],r.emoji)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`).join("")}</div>`:"";
+ return l.length?`<h2>منتجات مشابهة</h2><div class="hs">${l.map(r=>`<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}${thumb((r.imgs||[])[0],r.emoji,LZ)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`).join("")}</div>`:"";
 }
 function renderProd(id){
  const p=products.find(x=>x.id===id);if(!p||!p.active){location.hash="store";return}
@@ -855,8 +856,8 @@ function toggleWish(id){
  try{localStorage.setItem("nx_wish",JSON.stringify(wish))}catch(e){}
  document.querySelectorAll('[data-h="'+id+'"]').forEach(b=>b.textContent=wish.includes(id)?"♥":"♡");
 }
-function hcard(r){return `<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}<button class="heart" data-h="${r.id}" onclick="event.stopPropagation();toggleWish(${r.id})">${wish.includes(r.id)?"♥":"♡"}</button>${thumb((r.imgs||[])[0],r.emoji)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`}
-function gcard(p){return `<article class="prod${soC(p)}"><div class="ph" style="cursor:pointer" onclick="location.hash='p-${p.id}'">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}<button class="heart" data-h="${p.id}" onclick="event.stopPropagation();toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button>${thumb((p.imgs||[])[0],p.emoji)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`}
+function hcard(r){return `<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}<button class="heart" data-h="${r.id}" onclick="event.stopPropagation();toggleWish(${r.id})">${wish.includes(r.id)?"♥":"♡"}</button>${thumb((r.imgs||[])[0],r.emoji,LZ)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`}
+function gcard(p){return `<article class="prod${soC(p)}"><div class="ph" style="cursor:pointer" onclick="location.hash='p-${p.id}'">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}<button class="heart" data-h="${p.id}" onclick="event.stopPropagation();toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button>${thumb((p.imgs||[])[0],p.emoji,LZ)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`}
 const rail=(t,l)=>l.length?`<h2 class="rt">${t}</h2><div class="hs">${l.map(hcard).join("")}</div>`:"";
 const rvRail=id=>rail("👀 شاهدت مؤخراً",rvList().filter(x=>x!==id).map(i=>products.find(p=>p.id===i)).filter(p=>p&&p.active));
 function applyView(){
