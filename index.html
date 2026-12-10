@@ -49,7 +49,7 @@ nav{display:flex;gap:6px}nav a{padding:9px 12px;border-radius:9px;color:var(--in
 .pf{display:flex;gap:10px;align-items:center;margin-top:8px;background:var(--sky);border-radius:11px;padding:8px}
 .pf img{width:54px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.pr{font-weight:900;font-size:18px;margin:8px 0;color:var(--red)}.ph img{width:100%;height:100%;object-fit:cover}.pb .btn{width:100%}
 .ph{position:relative}.badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px}.old{color:var(--muted);font-weight:400;font-size:13px}.cd{font-size:12px;color:var(--red);margin:-4px 0 8px}.cd b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
-.empty{text-align:center;color:var(--muted);padding:40px 0}.skel .ph,.skel .ln{background:linear-gradient(90deg,#eceef2 25%,#f7f8fa 37%,#eceef2 63%);background-size:400% 100%;animation:skelSh 1.4s ease infinite}.skel .ln{height:12px;border-radius:6px;margin:9px 0}.skel .pb{min-height:157px}.skel .ln.sm{width:45%}@keyframes skelSh{0%{background-position:100% 50%}100%{background-position:0 50%}}@media (prefers-reduced-motion:reduce){.skel .ph,.skel .ln{animation:none}}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}.box h2,.box h3{margin-top:0}.box p,.box li{line-height:1.9;color:var(--muted);font-size:14px}
 .ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50;padding:14px}.ov.show{display:flex}
 .modal{background:var(--card);border-radius:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px}.modal h3{margin:0 0 12px}
@@ -111,40 +111,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
 .teaser{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:#fff8e1;border:1px solid #f2c14e;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;color:#7a5a00}
 .teaser img{width:26px;height:26px;flex:0 0 auto}
 .gimg{width:26px;height:26px;vertical-align:-6px;display:inline-block;flex:0 0 auto}
-
-/* ===== إصلاحات الزوم والتجاوب - إضافي 2026-12-10 ===== */
-html,body{max-width:100%}
-body{overflow-x:hidden}
-@supports (overflow:clip){html,body{overflow-x:clip}}
-#app{padding-bottom:64px}
-@media(min-width:701px) and (max-width:1150px){
- .head{gap:10px;padding:10px 0}
- .logo{font-size:22px}
- .search{min-width:120px;flex:1 1 150px}
- nav{flex-wrap:wrap;gap:4px}
- nav a{padding:8px 9px;font-size:12px;white-space:nowrap}
- .wrap{padding:0 12px}
- .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
- .hero h1{font-size:24px}
-}
-@media(max-width:700px){
- .head{gap:8px;padding:9px 0}
- .logo{font-size:20px}
- .search{order:3;flex:1 1 100%;min-width:0}
- nav{order:4;flex:1 1 100%;flex-wrap:wrap;justify-content:space-between;gap:2px}
- nav a{padding:7px 5px;font-size:12px;white-space:nowrap}
- .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
- #app{padding-bottom:76px}
-}
-@media(max-width:420px){
- .logo{font-size:18px}
- nav a{font-size:11px;padding:6px 4px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-.zoom{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;max-width:100vw;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:contain}
-.zoom img{max-width:100%;max-height:100%;object-fit:contain}
-.zoom button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:2}
-
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -226,7 +192,7 @@ function renderStore0(){
   <div id="bnd"></div><div id="rails"></div><div class="cats" id="cats"></div><div class="fbar"><select onchange="sortBy=this.value;applyView()"><option value="new">الأحدث</option><option value="low">الأرخص</option><option value="high">الأغلى</option><option value="rate">الأعلى تقييماً</option><option value="disc">الأعلى خصماً</option></select><label class="chk" style="margin:0"><input type="checkbox" onchange="offOnly=this.checked;applyView()"><span>عروض فقط</span></label><input type="number" inputmode="numeric" placeholder="أقصى سعر" style="width:110px" oninput="maxP=+this.value||0;applyView()"></div><div class="grid" id="grid"></div>`;
  }
  $("cats").innerHTML=cats.map(c=>`<button class="cat ${c===cat?"on":""}" onclick="cat='${esc(c)}';renderStore()">${esc(c)}</button>`).join("");
- $("grid").innerHTML=shown.map((p,i)=>`<article class="prod${soC(p)}"><div class="ph">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}${p.imgs&&p.imgs[0]?`<img src="${p.imgs[0]}" alt="" loading="lazy" decoding="async"${i<4?' fetchpriority="high"':''}>`:esc(p.emoji)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`).join("")||'<div class="empty" style="grid-column:1/-1">لا توجد منتجات مطابقة.</div>';
+ $("grid").innerHTML=shown.map(p=>`<article class="prod${soC(p)}"><div class="ph">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}${p.imgs&&p.imgs[0]?`<img src="${p.imgs[0]}" alt="">`:esc(p.emoji)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`).join("")||'<div class="empty" style="grid-column:1/-1">لا توجد منتجات مطابقة.</div>';
 }
 let cur=null,payM="Vodafone Cash";
 function startOrder(id){
@@ -758,8 +724,7 @@ const updCC=()=>{const n=cart.reduce((s,l)=>s+l.qty,0),e=$("cc");if(e){e.textCon
 const saveCart=()=>{try{localStorage.setItem("nx_cart",JSON.stringify(cart))}catch(e){}updCC()};
 const lkey=l=>[l.id,l.color||"",l.size||"",(l.opts||[]).map(o=>o.pid+":"+o.color+":"+o.size).join(",")].join("|");
 function addLine(l){const x=cart.find(c=>lkey(c)===lkey(l));if(x)x.qty=Math.min(20,x.qty+l.qty);else cart.push(l);saveCart()}
-const LZ=' loading="lazy" decoding="async"';
-const thumb=(img,em,at)=>img?`<img src="${img}" alt=""${at||""}>`:`<span>${esc(em||"📦")}</span>`;
+const thumb=(img,em)=>img?`<img src="${img}" alt="">`:`<span>${esc(em||"📦")}</span>`;
 const bundleProds=b=>b.products.map(id=>products.find(p=>p.id===id));
 function goProd(id){closeM();location.hash="p-"+id}
 function bundleVisual(ps){return `<div class="bvw"><div class="bv">${ps.map((p,i)=>`${i?'<span class="pl">+</span>':""}<div class="bt" onclick="goProd(${p.id})">${thumb((p.imgs||[])[0],p.emoji)}<small>${esc(p.name)}</small></div>`).join("")}</div><div class="st bh">👆 اضغط على أي منتج لمعاينته لوحده</div></div>`}
@@ -810,14 +775,14 @@ function addFromProd(id,go){
 const buyNow=id=>addFromProd(id,true);
 function relHtml(p){
  const l=products.filter(x=>x.active&&x.id!==p.id&&catOf(x)===catOf(p)).slice(0,15);
- return l.length?`<h2>منتجات مشابهة</h2><div class="hs">${l.map(r=>`<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}${thumb((r.imgs||[])[0],r.emoji,LZ)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`).join("")}</div>`:"";
+ return l.length?`<h2>منتجات مشابهة</h2><div class="hs">${l.map(r=>`<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}${thumb((r.imgs||[])[0],r.emoji)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`).join("")}</div>`:"";
 }
 function renderProd(id){
  const p=products.find(x=>x.id===id);if(!p||!p.active){location.hash="store";return}
  window.CURP=p;selC="";selS="";const im=p.imgs||[],oc=p.outColors||[],os=p.outSizes||[],hasC=(p.colors||[]).length>0;
  const ch=(a,k,o)=>(a||[]).map(c=>o.includes(c)?`<button class="chip x" disabled>${esc(c)}</button>`:`<button class="chip" onclick="pick('${k}',this)">${esc(c)}</button>`).join("");
  const dead=pDead(p);
- $("app").innerHTML=`<p><a href="#store">→ رجوع للمنتجات</a></p><div class="pd"><div class="so-w${soC(p)}">${soB(p)}${im.length?`<div class="car" id="car" onscroll="carDot()">${im.map((s,i)=>`<div class="sl"><img src="${s}" alt=""${i?' loading="lazy" decoding="async"':' fetchpriority="high" decoding="async"'} onclick="zoomImg(this.src)"></div>`).join("")}</div>${im.length>1?`<div class="dots" id="dots">${im.map((_,i)=>`<i class="${i?"":"on"}" onclick="goSl(${i})"></i>`).join("")}</div>`:""}`:`<div class="main">${esc(p.emoji)}</div>`}</div><div><div class="tag">${esc(catOf(p))}</div><h1 style="margin:6px 0;font-size:22px">${esc(p.name)} <button class="wb" data-h="${p.id}" onclick="toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button></h1>${starsLine(p.id)}${priceHtml(p)}${stockNote(p)}${(p.colors||[]).length?`<b>اللون</b><div class="chips">${ch(p.colors,"C",oc)}</div>`:""}${(p.sizes||[]).length?`<b>المقاس</b><div class="chips" id="szc">${hasC?'<span class="st">اختر اللون لعرض مقاساته المتاحة</span>':ch(p.sizes,"S",os)}</div>`:""}<p style="line-height:1.9;color:var(--muted);white-space:pre-line">${esc(p.desc||"")}</p>${p.stock===0?'<div class="pbtn"><button class="btn so-b" disabled>نفذ المخزون</button></div><div class="note">هذا المنتج غير متاح حالياً، تواصل معنا واتساب لمعرفة موعد توفره.</div>':dead?'<div class="note">هذا المنتج غير متاح حالياً.</div>':`<div class="pbtn"><button class="btn" onclick="addFromProd(${p.id})">أضف إلى العربة</button><button class="btn p" onclick="buyNow(${p.id})">اطلب الآن</button></div>`}</div></div><div class="box" id="rvs"></div><div class="box" id="qas"></div>${withRail(p)}${relHtml(p)}${rvRail(p.id)}${stepsHtml()}`;
+ $("app").innerHTML=`<p><a href="#store">→ رجوع للمنتجات</a></p><div class="pd"><div class="so-w${soC(p)}">${soB(p)}${im.length?`<div class="car" id="car" onscroll="carDot()">${im.map(s=>`<div class="sl"><img src="${s}" alt="" onclick="zoomImg(this.src)"></div>`).join("")}</div>${im.length>1?`<div class="dots" id="dots">${im.map((_,i)=>`<i class="${i?"":"on"}" onclick="goSl(${i})"></i>`).join("")}</div>`:""}`:`<div class="main">${esc(p.emoji)}</div>`}</div><div><div class="tag">${esc(catOf(p))}</div><h1 style="margin:6px 0;font-size:22px">${esc(p.name)} <button class="wb" data-h="${p.id}" onclick="toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button></h1>${starsLine(p.id)}${priceHtml(p)}${stockNote(p)}${(p.colors||[]).length?`<b>اللون</b><div class="chips">${ch(p.colors,"C",oc)}</div>`:""}${(p.sizes||[]).length?`<b>المقاس</b><div class="chips" id="szc">${hasC?'<span class="st">اختر اللون لعرض مقاساته المتاحة</span>':ch(p.sizes,"S",os)}</div>`:""}<p style="line-height:1.9;color:var(--muted);white-space:pre-line">${esc(p.desc||"")}</p>${p.stock===0?'<div class="pbtn"><button class="btn so-b" disabled>نفذ المخزون</button></div><div class="note">هذا المنتج غير متاح حالياً، تواصل معنا واتساب لمعرفة موعد توفره.</div>':dead?'<div class="note">هذا المنتج غير متاح حالياً.</div>':`<div class="pbtn"><button class="btn" onclick="addFromProd(${p.id})">أضف إلى العربة</button><button class="btn p" onclick="buyNow(${p.id})">اطلب الآن</button></div>`}</div></div><div class="box" id="rvs"></div><div class="box" id="qas"></div>${withRail(p)}${relHtml(p)}${rvRail(p.id)}${stepsHtml()}`;
  drawRev(p.id);drawQA(p.id);rvAdd(p.id);
 }
 function fillBundles(){
@@ -890,8 +855,8 @@ function toggleWish(id){
  try{localStorage.setItem("nx_wish",JSON.stringify(wish))}catch(e){}
  document.querySelectorAll('[data-h="'+id+'"]').forEach(b=>b.textContent=wish.includes(id)?"♥":"♡");
 }
-function hcard(r){return `<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}<button class="heart" data-h="${r.id}" onclick="event.stopPropagation();toggleWish(${r.id})">${wish.includes(r.id)?"♥":"♡"}</button>${thumb((r.imgs||[])[0],r.emoji,LZ)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`}
-function gcard(p,i){return `<article class="prod${soC(p)}"><div class="ph" style="cursor:pointer" onclick="location.hash='p-${p.id}'">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}<button class="heart" data-h="${p.id}" onclick="event.stopPropagation();toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button>${thumb((p.imgs||[])[0],p.emoji,LZ+(i<4?' fetchpriority="high"':''))}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`}
+function hcard(r){return `<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}<button class="heart" data-h="${r.id}" onclick="event.stopPropagation();toggleWish(${r.id})">${wish.includes(r.id)?"♥":"♡"}</button>${thumb((r.imgs||[])[0],r.emoji)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`}
+function gcard(p){return `<article class="prod${soC(p)}"><div class="ph" style="cursor:pointer" onclick="location.hash='p-${p.id}'">${soB(p)}${offerOn(p)?`<span class="badge">خصم ${p.dp||30}%</span>`:""}<button class="heart" data-h="${p.id}" onclick="event.stopPropagation();toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button>${thumb((p.imgs||[])[0],p.emoji)}</div><div class="pb"><div class="tag">${esc(catOf(p))}</div><h3>${esc(p.name)}</h3>${starsLine(p.id)}${priceHtml(p)}${p.stock===0?`<button class="btn p so-b" onclick="location.hash='p-${p.id}'">نفذ المخزون</button>`:`<button class="btn p" onclick="location.hash='p-${p.id}'">التفاصيل والطلب</button>`}</div></article>`}
 const rail=(t,l)=>l.length?`<h2 class="rt">${t}</h2><div class="hs">${l.map(hcard).join("")}</div>`:"";
 const rvRail=id=>rail("👀 شاهدت مؤخراً",rvList().filter(x=>x!==id).map(i=>products.find(p=>p.id===i)).filter(p=>p&&p.active));
 function applyView(){
@@ -1174,9 +1139,8 @@ function fbT(ev,d){try{if(window.fbq)fbq('track',ev,d)}catch(e){}}
  };
  };
 })();
-const skelHtml=()=>'<div class="grid" id="skel" aria-hidden="true">'+'<article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article>'.repeat(8)+'</div>';
 (async()=>{
- const _r=location.hash.slice(1);$("app").innerHTML=(!_r||_r==="store")?skelHtml():'<div class="empty">جاري التحميل...</div>';
+ $("app").innerHTML='<div class="empty">جاري التحميل...</div>';
  try{await loadPublic()}catch(e){$("app").innerHTML='<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</div>';return}
  const onAdm=()=>location.hash.slice(1)===ADM;
  let ok=false;try{ok=await restoreSession()}catch(e){ok=false}
