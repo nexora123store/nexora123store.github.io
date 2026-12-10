@@ -49,7 +49,7 @@ nav{display:flex;gap:6px}nav a{padding:9px 12px;border-radius:9px;color:var(--in
 .pf{display:flex;gap:10px;align-items:center;margin-top:8px;background:var(--sky);border-radius:11px;padding:8px}
 .pf img{width:54px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.pr{font-weight:900;font-size:18px;margin:8px 0;color:var(--red)}.ph img{width:100%;height:100%;object-fit:cover}.pb .btn{width:100%}
 .ph{position:relative}.badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px}.old{color:var(--muted);font-weight:400;font-size:13px}.cd{font-size:12px;color:var(--red);margin:-4px 0 8px}.cd b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
-.empty{text-align:center;color:var(--muted);padding:40px 0}
+.empty{text-align:center;color:var(--muted);padding:40px 0}.skel .ph,.skel .ln{background:linear-gradient(90deg,#eceef2 25%,#f7f8fa 37%,#eceef2 63%);background-size:400% 100%;animation:skelSh 1.4s ease infinite}.skel .ln{height:12px;border-radius:6px;margin:9px 0}.skel .ln.sm{width:45%}@keyframes skelSh{0%{background-position:100% 50%}100%{background-position:0 50%}}@media (prefers-reduced-motion:reduce){.skel .ph,.skel .ln{animation:none}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}.box h2,.box h3{margin-top:0}.box p,.box li{line-height:1.9;color:var(--muted);font-size:14px}
 .ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50;padding:14px}.ov.show{display:flex}
 .modal{background:var(--card);border-radius:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px}.modal h3{margin:0 0 12px}
@@ -138,7 +138,8 @@ src="https://www.facebook.com/tr?id=1694125665378433&ev=PageView&noscript=1"
 <div class="govbox"><select id="govsel" onchange="setGov(this.value)"></select></div>
 <nav><a href="#store">الرئيسية</a><a href="#track">طلباتي</a><a href="#terms">الشروط</a><a href="#wish">❤️ المفضلة</a><a href="#cart">🛒 العربة<b id="cc"></b></a><a id="inst" onclick="installApp()" style="display:none;cursor:pointer;background:var(--sky)">⬇ ثبّت التطبيق</a></nav>
 </div></header>
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app"><div class="grid" id="skel" aria-hidden="true"><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article></div></main>
+<script>if(location.hash&&location.hash!=="#store"){var _sk=document.getElementById("skel");if(_sk)_sk.remove()}</script>
 <footer id="foot"></footer>
 <a id="wab" class="wab" target="_blank" rel="noopener" aria-label="WhatsApp"></a>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
