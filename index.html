@@ -138,8 +138,7 @@ src="https://www.facebook.com/tr?id=1694125665378433&ev=PageView&noscript=1"
 <div class="govbox"><select id="govsel" onchange="setGov(this.value)"></select></div>
 <nav><a href="#store">الرئيسية</a><a href="#track">طلباتي</a><a href="#terms">الشروط</a><a href="#wish">❤️ المفضلة</a><a href="#cart">🛒 العربة<b id="cc"></b></a><a id="inst" onclick="installApp()" style="display:none;cursor:pointer;background:var(--sky)">⬇ ثبّت التطبيق</a></nav>
 </div></header>
-<main class="wrap" id="app"><div class="grid" id="skel" aria-hidden="true"><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article><article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article></div></main>
-<script>if(location.hash&&location.hash!=="#store"){var _sk=document.getElementById("skel");if(_sk)_sk.remove()}</script>
+<main class="wrap" id="app"></main>
 <footer id="foot"></footer>
 <a id="wab" class="wab" target="_blank" rel="noopener" aria-label="WhatsApp"></a>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
@@ -1141,8 +1140,9 @@ function fbT(ev,d){try{if(window.fbq)fbq('track',ev,d)}catch(e){}}
  };
  };
 })();
+const skelHtml=()=>'<div class="grid" id="skel" aria-hidden="true">'+'<article class="prod skel"><div class="ph"></div><div class="pb"><div class="ln"></div><div class="ln sm"></div></div></article>'.repeat(8)+'</div>';
 (async()=>{
- $("app").innerHTML='<div class="empty">جاري التحميل...</div>';
+ const _r=location.hash.slice(1);$("app").innerHTML=(!_r||_r==="store")?skelHtml():'<div class="empty">جاري التحميل...</div>';
  try{await loadPublic()}catch(e){$("app").innerHTML='<div class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</div>';return}
  const onAdm=()=>location.hash.slice(1)===ADM;
  let ok=false;try{ok=await restoreSession()}catch(e){ok=false}
