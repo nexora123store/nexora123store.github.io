@@ -591,7 +591,7 @@ const mapB=r=>({id:r.id,name:r.name,price:+r.price,products:r.product_ids||[],ho
 const mapR=r=>({id:r.id,pid:r.product_id,name:r.name,stars:r.stars,title:r.title||"",text:r.text||"",at:r.created_at,ok:!!r.ok,imgs:r.imgs||[]});
 const mapO=r=>({id:r.id,ref:r.ref,pid:r.product_id,product:r.product,storeId:r.store_id,price:+r.price,comm:+(r.comm||0),fee:+r.fee,disc:!!r.disc,bundle:!!r.bundle,name:r.name,phone:r.phone,address:r.address,pay:r.pay,txn:r.txn||"",status:r.status,at:r.created_at,items:r.items||[],notes:r.notes||"",tracking:r.tracking||"",courier:r.courier_url||"",gov:r.gov||"",shipFee:+(r.ship_fee||0),coupon:r.coupon||"",discount:+(r.discount||0),giftCoupon:+(r.gift_coupon||0),proofUrl:r.proof_url||""});
 async function loadPublic0(){
- const [p,b,r,c,ps]=await Promise.all([rest("GET","products_public?select=*&order=id"),rest("GET","bundles_public?select=*"),rest("GET","reviews?select=*&order=created_at.desc&limit=500"),rest("GET","settings?select=data&id=eq.1"),rest("GET","products_ship?select=id,store_id").catch(()=>[])]);
+ const [p,b,r,c,ps]=await Promise.all([rest("GET","products_public?select=id,name,cat,price,emoji,disc,offer_end,dp,dh,imgs,descr,colors,sizes,out_colors,out_sizes,stock,with_ids&order=id"),rest("GET","bundles_public?select=*"),rest("GET","reviews?select=*&order=created_at.desc&limit=500"),rest("GET","settings?select=data&id=eq.1"),rest("GET","products_ship?select=id,store_id").catch(()=>[])]);
  products=p.map(mapP);bundles=b.map(mapB);reviews=r.map(mapR);cfg=Object.assign(cfg,c[0]?c[0].data:{});
  PSHIP={};(ps||[]).forEach(x=>{PSHIP[String(x.id)]=x.store_id});fillGovSel();
 }
