@@ -111,6 +111,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
 .teaser{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:#fff8e1;border:1px solid #f2c14e;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;font-weight:700;color:#7a5a00}
 .teaser img{width:26px;height:26px;flex:0 0 auto}
 .gimg{width:26px;height:26px;vertical-align:-6px;display:inline-block;flex:0 0 auto}
+:root{--pbar:0px}
+body.has-pbar{padding-bottom:calc(var(--pbar) + 14px)}
+body.has-pbar .wab.show{bottom:calc(var(--pbar) + 18px + env(safe-area-inset-bottom,0px))}
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b0b0b;color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 22px #0003}
+.pbar .pi{line-height:1.35;min-width:0}
+.pbar .pi b{font-size:17px;display:block}
+.pbar .pi small{display:block;color:#c9c9c9;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar .pb-btn{background:#e11e1e;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-family:inherit;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
+.xsec{margin:14px 0;border:1px solid #e6e6e6;border-radius:14px;padding:13px 14px;background:#fafafa}
+.xsec .xh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.xsec .xh i{width:5px;height:20px;background:#e11e1e;border-radius:3px;display:inline-block}
+.xsec .xh b{font-size:15px}
+.xsec .xl{font-size:13px;line-height:1.9;color:#1c1c1c}
+.xsec .xl+.xl{margin-top:4px}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -415,7 +429,11 @@ function readImgs2(inp){
  const viaReader=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no(new Error("read"));r.onload=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error("decode"));im.src=r.result};r.readAsDataURL(f)});
  fs.forEach(f=>{(window.createImageBitmap?createImageBitmap(f).catch(()=>viaReader(f)):viaReader(f)).then(s=>{fImgs.push(shrink(s));fin()}).catch(e=>{bad.push((e&&e.message)||"خطأ");fin()})});
 }
-function pick(k,b){const v=b.textContent;if(k==="C"){selC=v;selS="";const z=$("szc"),pp=window.CURP;if(z&&pp){const a=sizesOf(pp,v);z.innerHTML=(pp.sizes||[]).map(s=>a.includes(s)?`<button class="chip" onclick="pick('S',this)">${esc(s)}</button>`:`<button class="chip x" disabled>${esc(s)}</button>`).join("")}}else selS=v;b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+function pick(k,b){const v=b.textContent;
+ if(k==="C"){selC=v;const pp=window.CURP;if(pp){const a=sizesOf(pp,v);if(selS&&!a.includes(selS))selS="";szRender(pp,"")}}
+ else{selS=v}
+ b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ if(window.CURP)pbarUpd(window.CURP)}
 function renderProd(id){
  const p=products.find(x=>x.id===id);if(!p||!p.active){location.hash="store";return}
  selC="";selS="";const im=p.imgs||[],ch=(a,k)=>a&&a.length?a.map(c=>`<button class="chip" onclick="pick('${k}',this)">${esc(c)}</button>`).join(""):"";
@@ -780,12 +798,58 @@ function relHtml(p){
  const l=products.filter(x=>x.active&&x.id!==p.id&&catOf(x)===catOf(p)).slice(0,15);
  return l.length?`<h2>منتجات مشابهة</h2><div class="hs">${l.map(r=>`<article class="prod hc${soC(r)}" onclick="location.hash='p-${r.id}'"><div class="ph">${soB(r)}${offerOn(r)?`<span class="badge">خصم ${r.dp||30}%</span>`:""}${thumb((r.imgs||[])[0],r.emoji)}</div><div class="pb"><h3>${esc(r.name)}</h3>${starsLine(r.id)}${priceHtml(r)}</div></article>`).join("")}</div>`:"";
 }
+/* ===== شريط المنتج الثابت + المقاسات ظاهرة من الأول ===== */
+function szList(pp){const os=pp.outSizes||[];return (pp.sizes||[]).filter(s=>!os.includes(s))}
+function szAvail(pp){return selC?sizesOf(pp,selC):szList(pp)}
+function szRender(pp,msg){
+ const z=$("szc");if(!z||!pp)return;
+ const av=szAvail(pp);
+ z.innerHTML=(pp.sizes||[]).map(s=>{const bad=!av.includes(s);
+  return `<button class="chip${bad?" x":""}${s===selS?" on":""}" onclick="pickSz('${esc(s)}')">${esc(s)}</button>`}).join("")+`<div id="szm" style="flex:1 0 100%;margin-top:6px;font-size:12.5px;color:#c62828"></div>`;
+ const m=$("szm");if(m)m.textContent=msg||"";
+}
+function pickSz(s){
+ const pp=window.CURP;if(!pp)return;
+ const av=szAvail(pp);
+ if(!av.includes(s)){selS="";szRender(pp,selC?("\u0645\u0642\u0627\u0633 "+s+" \u0645\u0634 \u0645\u062a\u0627\u062d \u0641\u064a \u0627\u0644\u0644\u0648\u0646 "+selC+" \u2014 \u0627\u062e\u062a\u0627\u0631 \u0645\u0642\u0627\u0633 \u062a\u0627\u0646\u064a"):("\u0645\u0642\u0627\u0633 "+s+" \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u062d\u0627\u0644\u064a\u064b\u0627"));pbarUpd(pp);return}
+ selS=s;szRender(pp,"");pbarUpd(pp);
+}
+function pbarShip(pp){
+ let fee=null;try{fee=feeFor(pp.storeId,GOV)}catch(e){fee=null}
+ if(fee===null)return null;
+ let free=0;try{free=+shipOf(pp.storeId).free||0}catch(e){free=0}
+ return (free>0&&pNow(pp)>=free)?0:fee;
+}
+function pbarUpd(pp){
+ const b=$("pbar");if(!b||!pp)return;
+ const f=pbarShip(pp),pr=pNow(pp);
+ const P=$("pbP");if(P)P.textContent=money(pr);
+ const S=$("pbS");
+ if(S)S.textContent=[f!==null?("+ \u0634\u062d\u0646 "+(GOV||"\u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629")+": "+money(f)+" \u00b7 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a "+money(pr+f)):"\u0627\u0644\u0634\u062d\u0646 \u0628\u064a\u062a\u062d\u062f\u062f \u0628\u0639\u062f \u0627\u062e\u062a\u064a\u0627\u0631 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629",selC,selS?("\u0645\u0642\u0627\u0633 "+selS):""].filter(Boolean).join(" \u00b7 ");
+ document.documentElement.style.setProperty("--pbar",b.offsetHeight+"px");
+}
+function pbarMount(pp){
+ pbarClear();
+ if(!pp||pp.stock===0||pDead(pp))return;
+ const b=document.createElement("div");b.id="pbar";b.className="pbar";
+ b.innerHTML=`<div class="pi"><b id="pbP"></b><small id="pbS"></small></div><button class="pb-btn" onclick="addFromProd(${pp.id})">\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0639\u0631\u0628\u0629</button>`;
+ document.body.appendChild(b);document.body.classList.add("has-pbar");
+ pbarUpd(pp);
+}
+function pbarClear(){
+ const b=$("pbar");if(b)b.remove();
+ document.body.classList.remove("has-pbar");
+ document.documentElement.style.setProperty("--pbar","0px");
+}
+window.addEventListener("hashchange",function(){if(!/^#p-/.test(location.hash))pbarClear()});
+const xsecHtml=()=>`<div class="xsec"><div class="xh"><i></i><b>الاستبدال والدفع بعد الفحص</b></div><div class="xl">سعر المنتجات والشحن يُدفع بعد المعاينة · عربون الحجز الآن 50 جنيه</div><div class="xl">استبدال واسترجاع خلال ١٠ أيام — بشرط أن يكون المنتج بحالته المستلمة، غير مستخدم أو مغسول</div></div>`;
 function renderProd(id){
  const p=products.find(x=>x.id===id);if(!p||!p.active){location.hash="store";return}
  window.CURP=p;selC="";selS="";const im=p.imgs||[],oc=p.outColors||[],os=p.outSizes||[],hasC=(p.colors||[]).length>0;
  const ch=(a,k,o)=>(a||[]).map(c=>o.includes(c)?`<button class="chip x" disabled>${esc(c)}</button>`:`<button class="chip" onclick="pick('${k}',this)">${esc(c)}</button>`).join("");
  const dead=pDead(p);
- $("app").innerHTML=`<p><a href="#store">→ رجوع للمنتجات</a></p><div class="pd"><div class="so-w${soC(p)}">${soB(p)}${im.length?`<div class="car" id="car" onscroll="carDot()">${im.map(s=>`<div class="sl"><img src="${s}" alt="" onclick="zoomImg(this.src)"></div>`).join("")}</div>${im.length>1?`<div class="dots" id="dots">${im.map((_,i)=>`<i class="${i?"":"on"}" onclick="goSl(${i})"></i>`).join("")}</div>`:""}`:`<div class="main">${esc(p.emoji)}</div>`}</div><div><div class="tag">${esc(catOf(p))}</div><h1 style="margin:6px 0;font-size:22px">${esc(p.name)} <button class="wb" data-h="${p.id}" onclick="toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button></h1>${starsLine(p.id)}${priceHtml(p)}${stockNote(p)}${(p.colors||[]).length?`<b>اللون</b><div class="chips">${ch(p.colors,"C",oc)}</div>`:""}${(p.sizes||[]).length?`<b>المقاس</b><div class="chips" id="szc">${hasC?'<span class="st">اختر اللون لعرض مقاساته المتاحة</span>':ch(p.sizes,"S",os)}</div>`:""}<p style="line-height:1.9;color:var(--muted);white-space:pre-line">${esc(p.desc||"")}</p>${p.stock===0?'<div class="pbtn"><button class="btn so-b" disabled>نفذ المخزون</button></div><div class="note">هذا المنتج غير متاح حالياً، تواصل معنا واتساب لمعرفة موعد توفره.</div>':dead?'<div class="note">هذا المنتج غير متاح حالياً.</div>':`<div class="pbtn"><button class="btn" onclick="addFromProd(${p.id})">أضف إلى العربة</button><button class="btn p" onclick="buyNow(${p.id})">اطلب الآن</button></div>`}</div></div><div class="box" id="rvs"></div><div class="box" id="qas"></div>${withRail(p)}${relHtml(p)}${rvRail(p.id)}${stepsHtml()}`;
+ $("app").innerHTML=`<p><a href="#store">→ رجوع للمنتجات</a></p><div class="pd"><div class="so-w${soC(p)}">${soB(p)}${im.length?`<div class="car" id="car" onscroll="carDot()">${im.map(s=>`<div class="sl"><img src="${s}" alt="" onclick="zoomImg(this.src)"></div>`).join("")}</div>${im.length>1?`<div class="dots" id="dots">${im.map((_,i)=>`<i class="${i?"":"on"}" onclick="goSl(${i})"></i>`).join("")}</div>`:""}`:`<div class="main">${esc(p.emoji)}</div>`}</div><div><div class="tag">${esc(catOf(p))}</div><h1 style="margin:6px 0;font-size:22px">${esc(p.name)} <button class="wb" data-h="${p.id}" onclick="toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button></h1>${starsLine(p.id)}${priceHtml(p)}${stockNote(p)}${(p.colors||[]).length?`<b>اللون</b><div class="chips">${ch(p.colors,"C",oc)}</div>`:""}${(p.sizes||[]).length?`<b>المقاس</b><div class="chips" id="szc"></div>`:""}<p style="line-height:1.9;color:var(--muted);white-space:pre-line">${esc(p.desc||"")}</p>${p.stock===0?'<div class="pbtn"><button class="btn so-b" disabled>نفذ المخزون</button></div><div class="note">هذا المنتج غير متاح حالياً، تواصل معنا واتساب لمعرفة موعد توفره.</div>':dead?'<div class="note">هذا المنتج غير متاح حالياً.</div>':`<div class="pbtn"><button class="btn" onclick="addFromProd(${p.id})">أضف إلى العربة</button><button class="btn p" onclick="buyNow(${p.id})">اطلب الآن</button></div>`}${xsecHtml()}</div></div><div class="box" id="rvs"></div><div class="box" id="qas"></div>${withRail(p)}${relHtml(p)}${rvRail(p.id)}${stepsHtml()}`;
+ szRender(p);pbarMount(p);
  drawRev(p.id);drawQA(p.id);rvAdd(p.id);
 }
 function fillBundles(){
