@@ -1,0 +1,22 @@
+name: supabase-keepalive
+on:
+  schedule:
+    - cron: "0 */8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      NEXORA_KEY: ${{ secrets.NEXORA_KEY }}
+      WARTL_KEY: ${{ secrets.WARTL_KEY }}
+    steps:
+      - name: Read one row from each Supabase project
+        run: |
+          set -e
+          n=$(curl -s -o /dev/null -w '%{http_code}' 'https://vklpsyhrmfwpmdohmreq.supabase.co/rest/v1/products_public?select=id&limit=1' -H "apikey: $NEXORA_KEY")
+          w=$(curl -s -o /dev/null -w '%{http_code}' 'https://bsktkqsjwtjasepdjlyp.supabase.co/storage/v1/bucket' -H "apikey: $WARTL_KEY" -H "Authorization: Bearer $WARTL_KEY")
+          echo "nexora=$n wartl=$w"
+          test "$n" = "200"
+          test "$w" = "200"
